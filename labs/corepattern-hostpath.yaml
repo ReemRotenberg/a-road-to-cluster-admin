@@ -1,0 +1,29 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hostpath-corepattern-ns
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: corepattern-escape-lab
+  namespace: hostpath-corepattern-ns
+spec:
+  containers:
+  - name: corepattern-attacker
+    image: ubuntu
+    command: ["/bin/sh", "-c"]
+    args:
+      - apt-get update &&
+        apt-get install -y golang-go ncat net-tools vim curl &&
+        curl -LO https://dl.k8s.io/release/$(curl -sL https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl &&
+        install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl &&
+        sleep 1h
+    volumeMounts:
+      - name: host-corepattern
+        mountPath: /host/core_pattern
+  volumes:
+    - name: host-corepattern
+      hostPath:
+        path: /proc/sys/kernel/core_pattern
+        type: File

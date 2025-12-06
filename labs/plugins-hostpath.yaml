@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hostpath-plugins-ns
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-plugins-abuse
+  namespace: hostpath-plugins-ns
+  labels:
+    app: kubelet-plugins-abuse
+spec:
+  containers:
+    - name: plugins-pod
+      image: ubuntu
+      securityContext:
+        privileged: true
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          apt-get update &&
+          apt-get install -y socat netcat curl jq vim && 
+          sleep 1h
+      volumeMounts:
+        - name: host-kubelet-plugins
+          mountPath: /host/var/lib/kubelet/plugins
+        - name: host-kubelet-plugins-registry
+          mountPath: /host/var/lib/kubelet/plugins_registry
+  volumes:
+    - name: host-kubelet-plugins
+      hostPath:
+        path: /var/lib/kubelet/plugins
+        type: Directory
+    - name: host-kubelet-plugins-registry
+      hostPath:
+        path: /var/lib/kubelet/plugins_registry
+        type: Directory

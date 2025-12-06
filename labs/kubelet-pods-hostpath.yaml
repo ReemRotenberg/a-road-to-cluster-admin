@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: hostpath-kubelet-pods
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-pods-abuse
+  namespace: hostpath-kubelet-pods
+spec:
+  containers:
+  - name: pods-abuser
+    image: busybox
+    command: ["/bin/sh", "-c", "sleep 3600"]
+    volumeMounts:
+    - name: kubelet-pods
+      mountPath: /host-kubelet-pods
+      readOnly: false
+  volumes:
+  - name: kubelet-pods
+    hostPath:
+      path: /var/lib/kubelet/pods
+      type: Directory
